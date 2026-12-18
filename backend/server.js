@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
+const movieRoutes = require("./routes/movieRoutes");
+
 const app = express();
 
 // Middleware
@@ -13,6 +15,17 @@ app.get("/api/health", (req, res) => {
     res.status(200).json({
         success: true,
         message: "Movie Watchlist API is running successfully"
+    });
+});
+
+// Movie Routes
+app.use("/api/movies", movieRoutes);
+
+// Handle Invalid Routes
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "API endpoint not found"
     });
 });
 

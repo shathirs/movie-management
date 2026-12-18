@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "interstellar",
+    "title": "Interstellar",
+    "releaseYear": 2014,
+    "genre": "Sci-Fi",
+    "duration": 169,
+    "director": "Christopher Nolan",
+    "posterUrl": "",
+    "description": "",
+    "status": "PLANNED",
+    "rating": null,
+    "review": "",
+    "isFavorite": false,
+    "addedDate": "2026-12-18T00:00:00.000Z",
+    "watchedDate": null
+  }
+]
