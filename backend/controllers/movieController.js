@@ -101,16 +101,85 @@ const validateMovie = (data, isUpdate = false) => {
 };
 
 // Get all movies
+
 const getMovies = async (req, res) => {
     try {
+        const {search, genre, year, status, rating} = req.query;
+
+        // Validate status
+        if (status && !VALID_STATUSES.includes(status.toUpperCase())) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid status filter"
+            });
+        }
+
+        // Validate release year
+        if (year && (!/^\d{4}$/.test(year) || Number(year) < 1888 || Number(year) > new Date().getFullYear() + 10)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid release year filter"
+            });
+        }
+
+        // Validate rating
+        if (rating !== undefined && (!/^(10|[1-9])$/.test(rating))) {
+            return res.status(400).json({
+                success: false,
+                message: "Rating filter must be between 1 and 10"
+            });
+        }
+
         const movies = await readMovies();
+
+        let filteredMovies = [...movies];
+
+        // Search by movie title
+        if (search) {
+            const searchTerm = search.trim().toLowerCase();
+
+            filteredMovies = filteredMovies.filter(movie =>
+                movie.title.toLowerCase().includes(searchTerm)
+            );
+        }
+
+        // Filter by genre
+        if (genre) {
+            filteredMovies = filteredMovies.filter(movie =>
+                movie.genre.toLowerCase() === genre.trim().toLowerCase()
+            );
+        }
+
+        // Filter by release year
+        if (year) {
+            filteredMovies = filteredMovies.filter(movie =>
+                movie.releaseYear === Number(year)
+            );
+        }
+
+        // Filter by watching status
+        if (status) {
+            filteredMovies = filteredMovies.filter(movie =>
+                movie.status === status.toUpperCase()
+            );
+        }
+
+        // Filter by exact rating
+        if (rating !== undefined) {
+            filteredMovies = filteredMovies.filter(movie =>
+                movie.rating === Number(rating)
+            );
+        }
 
         res.status(200).json({
             success: true,
-            count: movies.length,
-            data: movies
+            count: filteredMovies.length,
+            data: filteredMovies
         });
+
     } catch (error) {
+        console.error("Get movies error:", error);
+
         res.status(500).json({
             success: false,
             message: "Unable to retrieve movies"
@@ -118,14 +187,13 @@ const getMovies = async (req, res) => {
     }
 };
 
+
 // Get a single movie
 const getMovieById = async (req, res) => {
     try {
         const movies = await readMovies();
 
-        const movie = movies.find(
-            (item) => item.id === req.params.id
-        );
+        const movie = movies.find((item) => item.id === req.params.id);
 
         if (!movie) {
             return res.status(404).json({

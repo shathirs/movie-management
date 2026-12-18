@@ -3,6 +3,7 @@ const cors = require("cors");
 require("dotenv").config();
 
 const movieRoutes = require("./routes/movieRoutes");
+const statisticsRoutes = require("./routes/statisticsRoutes");
 
 const app = express();
 
@@ -20,6 +21,9 @@ app.get("/api/health", (req, res) => {
 
 // Movie Routes
 app.use("/api/movies", movieRoutes);
+
+// Statistics Routes
+app.use("/api/statistics", statisticsRoutes);
 
 // Handle Invalid Routes
 app.use((req, res) => {
