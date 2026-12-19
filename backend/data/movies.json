@@ -59,7 +59,7 @@
     "status": "PLANNED",
     "rating": null,
     "review": "",
-    "isFavorite": false,
+    "isFavorite": true,
     "addedDate": "2026-12-04T10:00:00.000Z",
     "watchedDate": null
   },
@@ -169,7 +169,7 @@
     "posterUrl": "https://www.google.com/imgres?q=doomsday&imgurl=https%3A%2F%2Fcdn.mos.cms.futurecdn.net%2FzMnisVnhSCtr7rVGXqGLqn.jpg&imgrefurl=https%3A%2F%2Fwww.space.com%2Fentertainment%2Fspace-movies-shows%2Feverything-we-know-about-avengers-doomsday&docid=lhkQcS2YuQET8M&tbnid=hqi98I11Xd7q8M&vet=12ahUKEwi4-6GI3d6YAxVlbGwGHQq-BccQnPAOegQIJBAA..i&w=1920&h=1080&hcb=2&ved=2ahUKEwi4-6GI3d6YAxVlbGwGHQq-BccQnPAOegQIJBAA",
     "description": "",
     "status": "WATCHED",
-    "rating": 8,
+    "rating": 7,
     "review": "",
     "isFavorite": true,
     "addedDate": "2026-12-19T05:24:08.880Z",

@@ -1,17 +1,17 @@
 import MovieCard from "./MovieCard";
+import EmptyState from "../common/EmptyState";
 
-function MovieGrid({ movies }) {
+function MovieGrid({
+    movies,
+    onDelete,
+    onToggleFavorite
+}) {
     if (!movies || movies.length === 0) {
         return (
-            <div className="rounded-xl border border-gray-700 bg-[#243044] p-10 text-center">
-                <h3 className="text-lg font-semibold">
-                    No Movies Found
-                </h3>
-
-                <p className="mt-2 text-gray-400">
-                    Your movie collection is currently empty.
-                </p>
-            </div>
+            <EmptyState
+                title="No movies found"
+                message="Try changing your search or filters, or add a new movie."
+            />
         );
     }
 
@@ -21,6 +21,8 @@ function MovieGrid({ movies }) {
                 <MovieCard
                     key={movie.id}
                     movie={movie}
+                    onDelete={onDelete}
+                    onToggleFavorite={onToggleFavorite}
                 />
             ))}
         </div>
