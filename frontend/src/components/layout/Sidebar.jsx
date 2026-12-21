@@ -43,29 +43,35 @@ const navigationItems = [
     }
 ];
 
-function Sidebar() {
+function Sidebar({ onNavigate }) {
     return (
-        <aside className="w-64 min-h-screen bg-[#101827] border-r border-[#243044] p-5">
+        <aside className="flex h-full w-64 flex-col border-r border-gray-700 bg-[#101827]">
 
             {/* Logo */}
-            <div className="flex items-center gap-3 mb-10">
-                <div className="bg-[#E50914] p-2 rounded-lg">
-                    <Clapperboard size={24} />
+            <div className="flex items-center gap-3 border-b border-gray-700 px-6 py-6">
+
+                <div className="rounded-lg bg-red-600 p-2">
+                    <Clapperboard size={24} className="text-white" />
                 </div>
 
                 <div>
-                    <h1 className="text-xl font-bold">
-                        Movie<span className="text-[#E50914]">List</span>
+                    <h1 className="text-xl font-bold text-white">
+                        MovieVault
                     </h1>
 
                     <p className="text-xs text-gray-400">
-                        Your personal cinema
+                        Your personal movie collection
                     </p>
                 </div>
+
             </div>
 
             {/* Navigation */}
-            <nav className="space-y-2">
+            <nav className="flex-1 space-y-2 px-4 py-6">
+
+                <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Menu
+                </p>
 
                 {navigationItems.map((item) => {
                     const Icon = item.icon;
@@ -75,22 +81,35 @@ function Sidebar() {
                             key={item.path}
                             to={item.path}
                             end={item.path === "/"}
+                            onClick={onNavigate}
                             className={({ isActive }) =>
-                                `flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+                                `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition ${
                                     isActive
-                                        ? "bg-[#E50914] text-white"
+                                        ? "bg-red-600 text-white"
                                         : "text-gray-400 hover:bg-[#243044] hover:text-white"
                                 }`
                             }
                         >
                             <Icon size={20} />
-
-                            <span>{item.name}</span>
+                            {item.name}
                         </NavLink>
                     );
                 })}
 
             </nav>
+
+            {/* Footer */}
+            <div className="border-t border-gray-700 px-6 py-4">
+
+                <p className="text-xs text-gray-500">
+                    MovieVault
+                </p>
+
+                <p className="mt-1 text-xs text-gray-600">
+                    Personal Movie Manager
+                </p>
+
+            </div>
 
         </aside>
     );
