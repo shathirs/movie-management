@@ -1,10 +1,9 @@
 import { useState } from "react";
-import {
-    createMovie,
-    updateMovie
-} from "../../services/movieService";
+import { createMovie, updateMovie } from "../../services/movieService";
 
 function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
+    const isEditing = Boolean(movie);
+
     const [formData, setFormData] = useState({
         title: movie?.title || "",
         releaseYear: movie?.releaseYear || "",
@@ -22,8 +21,8 @@ function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
             : ""
     });
 
-    const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -38,34 +37,62 @@ function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
         e.preventDefault();
         setError("");
 
+        if (!formData.title.trim()) {
+            setError("Movie title is required.");
+            return;
+        }
+
+        if (!formData.releaseYear || !Number.isInteger(Number(formData.releaseYear))) {
+            setError("Please enter a valid release year.");
+            return;
+        }
+
+        if (!formData.genre) {
+            setError("Please select a movie genre.");
+            return;
+        }
+
+        if (!formData.duration || Number(formData.duration) <= 0) {
+            setError("Please enter a valid movie duration.");
+            return;
+        }
+
+        if (
+            formData.rating !== "" &&
+            (
+                !Number.isFinite(Number(formData.rating)) ||
+                Number(formData.rating) < 1 ||
+                Number(formData.rating) > 10
+            )
+        ) {
+            setError("Rating must be between 1 and 10.");
+            return;
+        }
+
+        if (
+            formData.status === "WATCHED" &&
+            !formData.watchedDate
+        ) {
+            setError("Please select the date you watched this movie.");
+            return;
+        }
+
         const movieData = {
+            ...formData,
             title: formData.title.trim(),
             releaseYear: Number(formData.releaseYear),
-            genre: formData.genre.trim(),
             duration: Number(formData.duration),
+            rating: formData.rating === ""
+                ? null
+                : Number(formData.rating),
             director: formData.director.trim(),
-            posterUrl: formData.posterUrl.trim(),
-            description: formData.description.trim(),
-            status: formData.status,
-            isFavorite: formData.isFavorite
+            watchedDate: formData.watchedDate || null
         };
-
-        if (formData.rating !== "") {
-            movieData.rating = Number(formData.rating);
-        }
-
-        if (formData.review.trim()) {
-            movieData.review = formData.review.trim();
-        }
-
-        if (formData.watchedDate) {
-            movieData.watchedDate = formData.watchedDate;
-        }
 
         try {
             setLoading(true);
 
-            if (movie) {
+            if (isEditing) {
                 await updateMovie(movie.id, movieData);
                 onUpdated?.();
             } else {
@@ -74,7 +101,7 @@ function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
             }
 
         } catch (err) {
-            console.error("Movie save error:", err);
+            console.error("Movie form error:", err);
 
             setError(
                 err.response?.data?.message ||
@@ -86,116 +113,150 @@ function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
         }
     };
 
-    const inputClass =
-        "w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500";
-
     return (
         <form
             onSubmit={handleSubmit}
-            className="space-y-5 rounded-xl border border-gray-700 bg-[#243044] p-6"
+            className="space-y-6 rounded-xl border border-gray-700 bg-[#243044] p-6"
         >
-            <h2 className="text-xl font-semibold">
-                {movie ? "Edit Movie" : "Add New Movie"}
+
+            <h2 className="text-xl font-bold text-white">
+                {isEditing ? "Edit Movie" : "Add New Movie"}
             </h2>
 
             {error && (
-                <div className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">
+                <div
+                    role="alert"
+                    className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400"
+                >
                     {error}
                 </div>
             )}
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                {/* Title */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Movie Title *
                     </label>
+
                     <input
                         name="title"
                         value={formData.title}
                         onChange={handleChange}
-                        className={inputClass}
+                        maxLength={150}
                         required
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                        placeholder="Enter movie title"
                     />
                 </div>
 
+                {/* Release Year */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Release Year *
                     </label>
+
                     <input
                         type="number"
                         name="releaseYear"
                         value={formData.releaseYear}
                         onChange={handleChange}
-                        className={inputClass}
                         min="1888"
                         max="2100"
                         required
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                        placeholder="2026"
                     />
                 </div>
 
+                {/* Genre */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Genre *
                     </label>
-                    <input
+
+                    <select
                         name="genre"
                         value={formData.genre}
                         onChange={handleChange}
-                        className={inputClass}
                         required
-                    />
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                    >
+                        <option value="">Select Genre</option>
+                        <option value="Action">Action</option>
+                        <option value="Adventure">Adventure</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Horror">Horror</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Thriller">Thriller</option>
+                        <option value="Animation">Animation</option>
+                    </select>
                 </div>
 
+                {/* Duration */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Duration (minutes) *
                     </label>
+
                     <input
                         type="number"
                         name="duration"
                         value={formData.duration}
                         onChange={handleChange}
-                        className={inputClass}
                         min="1"
                         required
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                        placeholder="120"
                     />
                 </div>
 
+                {/* Director */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Director
                     </label>
+
                     <input
                         name="director"
                         value={formData.director}
                         onChange={handleChange}
-                        className={inputClass}
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                        placeholder="Director name"
                     />
                 </div>
 
+                {/* Poster URL */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Poster Image URL
                     </label>
+
                     <input
                         type="url"
                         name="posterUrl"
                         value={formData.posterUrl}
                         onChange={handleChange}
-                        className={inputClass}
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                        placeholder="https://example.com/poster.jpg"
                     />
                 </div>
 
+                {/* Status */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
-                        Watch Status *
+                        Status *
                     </label>
+
                     <select
                         name="status"
                         value={formData.status}
                         onChange={handleChange}
-                        className={inputClass}
+                        required
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
                     >
                         <option value="PLANNED">Planned</option>
                         <option value="WATCHING">Watching</option>
@@ -203,62 +264,75 @@ function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
                     </select>
                 </div>
 
+                {/* Rating */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Rating (1–10)
                     </label>
+
                     <input
                         type="number"
                         name="rating"
                         value={formData.rating}
                         onChange={handleChange}
-                        className={inputClass}
                         min="1"
                         max="10"
                         step="0.1"
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                        placeholder="e.g. 9.5"
                     />
                 </div>
 
+                {/* Watched date */}
                 <div>
                     <label className="mb-2 block text-sm text-gray-300">
                         Watched Date
                     </label>
+
                     <input
                         type="date"
                         name="watchedDate"
                         value={formData.watchedDate}
                         onChange={handleChange}
-                        className={inputClass}
+                        className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
                     />
                 </div>
+
             </div>
 
+            {/* Description */}
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Description
                 </label>
+
                 <textarea
                     name="description"
                     value={formData.description}
                     onChange={handleChange}
-                    className={inputClass}
                     rows="3"
+                    className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                    placeholder="Enter movie description"
                 />
             </div>
 
+            {/* Review */}
             <div>
                 <label className="mb-2 block text-sm text-gray-300">
                     Your Review
                 </label>
+
                 <textarea
                     name="review"
                     value={formData.review}
                     onChange={handleChange}
-                    className={inputClass}
                     rows="3"
+                    className="w-full rounded-lg border border-gray-600 bg-[#101827] p-3 text-white outline-none focus:border-red-500"
+                    placeholder="Write your thoughts about this movie..."
                 />
             </div>
 
+            {/* Favorite */}
             <label className="flex items-center gap-3 text-sm text-gray-300">
                 <input
                     type="checkbox"
@@ -267,18 +341,21 @@ function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
                     onChange={handleChange}
                     className="h-4 w-4 accent-red-600"
                 />
+
                 Add to Favorites
             </label>
 
+            {/* Buttons */}
             <div className="flex flex-wrap gap-3">
+
                 <button
                     type="submit"
                     disabled={loading}
-                    className="rounded-lg bg-red-600 px-6 py-3 font-semibold hover:bg-red-700 disabled:opacity-50"
+                    className="rounded-lg bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     {loading
                         ? "Saving..."
-                        : movie
+                        : isEditing
                             ? "Update Movie"
                             : "Save Movie"}
                 </button>
@@ -286,11 +363,13 @@ function MovieForm({ movie, onCreated, onUpdated, onCancel }) {
                 <button
                     type="button"
                     onClick={onCancel}
-                    className="rounded-lg bg-gray-600 px-6 py-3 font-semibold hover:bg-gray-700"
+                    className="rounded-lg bg-gray-700 px-6 py-3 font-semibold text-white transition hover:bg-gray-600"
                 >
                     Cancel
                 </button>
+
             </div>
+
         </form>
     );
 }
