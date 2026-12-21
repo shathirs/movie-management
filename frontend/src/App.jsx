@@ -3,7 +3,7 @@ import MainLayout from "./components/layout/MainLayout";
 
 import Dashboard from "./pages/Dashboard";
 import AllMovies from "./pages/AllMovies";
-import Watchlist from "./pages/Watchlist";
+import Watchlist from "./pages/WatchList";
 import Watched from "./pages/Watched";
 import Favorites from "./pages/Favorites";
 import MovieDetails from "./pages/MovieDetails";

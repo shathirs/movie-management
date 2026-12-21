@@ -1,5 +1,13 @@
+import MovieCollection from "../components/movies/MovieCollection";
+
 function Watchlist() {
-    return <h1 className="text-3xl font-bold">Watchlist</h1>;
+    return (
+        <MovieCollection
+            title="My Watchlist"
+            description="Movies you plan to watch or are currently watching."
+            mode="watchlist"
+        />
+    );
 }
 
 export default Watchlist;

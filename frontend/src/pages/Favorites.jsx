@@ -1,5 +1,13 @@
+import MovieCollection from "../components/movies/MovieCollection";
+
 function Favorites() {
-    return <h1 className="text-3xl font-bold">Favorite Movies</h1>;
+    return (
+        <MovieCollection
+            title="My Favorites"
+            description="Your personally selected favorite movies."
+            mode="favorites"
+        />
+    );
 }
 
 export default Favorites;
